@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Interaktywne fiszki, quiz i przegląd pytań na obronę inżynierską."
+    />
+    <meta name="color-scheme" content="light" />
+    <title>Pytania i odpowiedzi na obronę inżynierską — fiszki i quiz</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3436'/%3E%3Cpath d='M32 12l5.6 12.3 13.4 1.5-10 9.2 2.8 13.2L32 41.7 20.2 48.2 23 35 13 25.8l13.4-1.5z' fill='%23f2c66d'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Przejdź do treści</a>
+
+    <noscript>
+      <style>
+        #app-loading {
+          display: none;
+        }
+      </style>
+      <p class="noscript">
+        Ta strona potrzebuje włączonego JavaScriptu, aby pokazać fiszki, quiz
+        i przegląd pytań.
+      </p>
+    </noscript>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="brand">
+          <p class="eyebrow eyebrow-light">Materiał do powtórki</p>
+          <h1 id="page-title">Pytania i odpowiedzi na obronę inżynierską</h1>
+          <p class="subtitle" id="page-subtitle">
+            Informatyka, I stopień, Politechnika Lubelska. Specjalność:
+            Inżynieria oprogramowania
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-on-dark btn-small"
+          id="open-help"
+          aria-haspopup="dialog"
+        >
+          Pomoc
+        </button>
+      </div>
+
+      <div class="wrap">
+        <div class="progress-card" id="progress-summary" hidden>
+          <p class="progress-label">Twój postęp</p>
+          <div class="progress-stats">
+            <p>
+              <strong id="stat-known">0</strong>
+              <span>Umiem</span>
+            </p>
+            <p>
+              <strong id="stat-review">0</strong>
+              <span>Do powtórki</span>
+            </p>
+            <p>
+              <strong id="stat-fresh">0</strong>
+              <span>Pozostałe</span>
+            </p>
+          </div>
+          <div
+            class="progress-track"
+            id="progress-track"
+            role="progressbar"
+            aria-label="Postęp nauki"
+            aria-valuemin="0"
+            aria-valuemax="0"
+            aria-valuenow="0"
+          >
+            <span id="progress-fill"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap main" tabindex="-1">
+      <p class="status-card" id="app-loading">Wczytywanie pytań…</p>
+
+      <div class="notice notice-error" id="app-error" role="alert" hidden></div>
+      <div class="notice" id="storage-warning" role="status" hidden></div>
+
+      <div id="app-content" hidden>
+        <div class="tabbar" id="tabbar">
+          <nav class="tabs" role="tablist" aria-label="Tryby nauki">
+            <button
+              class="tab"
+              type="button"
+              role="tab"
+              id="tab-fiszki"
+              aria-controls="panel-fiszki"
+              aria-selected="true"
+              data-tab="fiszki"
+            >
+              Fiszki
+            </button>
+            <button
+              class="tab"
+              type="button"
+              role="tab"
+              id="tab-quiz"
+              aria-controls="panel-quiz"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="quiz"
+            >
+              Quiz
+            </button>
+            <button
+              class="tab"
+              type="button"
+              role="tab"
+              id="tab-przeglad"
+              aria-controls="panel-przeglad"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="przeglad"
+            >
+              Przegląd
+            </button>
+          </nav>
+        </div>
+
+        <section
+          id="panel-fiszki"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-fiszki"
+        ></section>
+        <section
+          id="panel-quiz"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-quiz"
+          hidden
+        ></section>
+        <section
+          id="panel-przeglad"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-przeglad"
+          hidden
+        ></section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>
+          Materiał źródłowy:
+          <a href="Pytania%20na%20obrone%20inzynierska.docx"
+            >Pytania na obrone inzynierska.docx</a
+          >. Strona działa lokalnie, bez połączenia z internetem.
+        </p>
+        <button
+          class="btn btn-link btn-small"
+          type="button"
+          id="open-reset"
+          aria-haspopup="dialog"
+        >
+          Wyczyść postęp
+        </button>
+      </div>
+    </footer>
+
+    <dialog class="dialog" id="help-dialog" aria-labelledby="help-title">
+      <div class="dialog-head">
+        <h2 id="help-title">Pomoc</h2>
+        <button
+          type="button"
+          class="icon-button"
+          data-close-dialog
+          aria-label="Zamknij pomoc"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead">
+          Ta strona pomaga powtarzać materiał do obrony inżynierskiej. Wszystkie
+          pytania i odpowiedzi pochodzą z dokumentu źródłowego.
+        </p>
+
+        <h3>Trzy sposoby nauki</h3>
+        <ul class="help-list">
+          <li>
+            <strong>Fiszki</strong> — najpierw przypomnij sobie odpowiedź, potem
+            ją odsłoń i oceń. Pytania oznaczone jako „Do powtórki” możesz
+            powtórzyć w kolejnej sesji.
+          </li>
+          <li>
+            <strong>Quiz</strong> — wybierz odpowiedź pasującą do pytania.
+            Błędne odpowiedzi zostaną oznaczone jako „Do powtórki”.
+          </li>
+          <li>
+            <strong>Przegląd</strong> — przeszukuj i czytaj cały materiał bez
+            oceniania.
+          </li>
+        </ul>
+
+        <h3>Co oznaczają gwiazdki?</h3>
+        <p class="star-legend">
+          <span class="stars" aria-hidden="true">★</span>
+          <span>pytanie z wcześniejszych obron</span>
+        </p>
+        <p class="star-legend">
+          <span class="stars" aria-hidden="true">★★</span>
+          <span
+            >pytanie, które powtarza się w wielu zbiorach; odpowiedź jest
+            zwykle pełniejsza</span
+          >
+        </p>
+        <p>Zacznij od pytań z dwiema gwiazdkami.</p>
+
+        <h3>Skróty klawiszowe</h3>
+        <ul class="shortcut-list">
+          <li>
+            <kbd>Spacja</kbd> lub <kbd>Enter</kbd> — pokaż odpowiedź w
+            fiszkach
+          </li>
+          <li>
+            <kbd>1</kbd> — „Do powtórki”, <kbd>2</kbd> — „Umiem”
+          </li>
+          <li><kbd>1</kbd>–<kbd>4</kbd> — wybór odpowiedzi w quizie</li>
+        </ul>
+
+        <h3>Twój postęp</h3>
+        <p>
+          Oznaczenia „Umiem” i „Do powtórki” zapisują się wyłącznie w tej
+          przeglądarce. Nie są wysyłane na żaden serwer. Możesz je wyczyścić
+          przyciskiem w stopce.
+        </p>
+
+        <p class="dialog-source">
+          Źródło: <a href="Pytania%20na%20obrone%20inzynierska.docx">plik DOCX</a>.
+        </p>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="reset-dialog" aria-labelledby="reset-title">
+      <div class="dialog-head">
+        <h2 id="reset-title">Wyczyścić postęp?</h2>
+        <button
+          type="button"
+          class="icon-button"
+          data-close-dialog
+          aria-label="Zamknij okno"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p>
+          Usuniesz wszystkie oznaczenia „Umiem” i „Do powtórki”. Trwająca sesja
+          zostanie przerwana, a tej operacji nie można cofnąć.
+        </p>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-close-dialog
+          >
+            Anuluj
+          </button>
+          <button type="button" class="btn btn-danger" id="reset-confirm">
+            Wyczyść postęp
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <div
+      class="sr-only"
+      id="announcer"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <script src="data/questions.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
