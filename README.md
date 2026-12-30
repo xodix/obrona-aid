@@ -28,9 +28,15 @@ i wejść na `http://localhost:8000`.
   odpowiedzi. Poprawna odpowiedź jest zawsze jedną z opcji; dystraktory są
   dobierane najpierw z tego samego przedmiotu, potem z tej samej części, a na
   końcu z całego zbioru. Błędna odpowiedź oznacza pytanie jako „Do powtórki”.
+  W quizie można wybrać zakres: wszystkie pytania, jeszcze nieuczone albo
+  „Do powtórki”.
 - **Przegląd** — wyszukiwarka obejmuje pytania, odpowiedzi i kod. Wyszukiwanie
   nie zależy od wielkości liter ani polskich znaków diakrytycznych. Wyniki można
-  filtrować i rozwijać.
+  filtrować i rozwijać. Zakres „Do powtórki” pokazuje wyłącznie pytania
+  oznaczone jako błędy lub wymagające utrwalenia.
+
+Pole **Zakres** jest dostępne we wszystkich trzech sekcjach. Obejmuje wszystkie
+pytania, pytania jeszcze nieuczone oraz „Do powtórki”.
 
 Postęp jest zapisywany w `localStorage` przeglądarki pod kluczem
 `obrona-inzynierska-progress-v1`. Nie jest nigdzie wysyłany. Przycisk

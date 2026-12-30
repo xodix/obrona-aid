@@ -23,6 +23,7 @@
       partId: "all",
       subjectId: "all",
       priority: "all",
+      status: "all",
       size: 10,
     },
     libraryConfig: {
@@ -30,6 +31,7 @@
       partId: "all",
       subjectId: "all",
       priority: "all",
+      status: "all",
     },
     flash: null,
     quiz: null,
@@ -190,6 +192,12 @@
     ["all", "Wszystkie poziomy"],
     ["starred", "Z gwiazdką (★ lub ★★)"],
     ["double", "Tylko ★★"],
+  ];
+
+  const SCOPE_OPTIONS = [
+    ["all", "Wszystkie pytania"],
+    ["new", "Jeszcze nieuczone"],
+    ["review", "Do powtórki"],
   ];
 
   function panelHeading(eyebrow, id, title, lead) {
@@ -415,21 +423,31 @@
 
   function quizPool() {
     const config = state.quizConfig;
-    return core.filterQuestions(state.questions, {
-      partId: config.partId,
-      subjectId: config.subjectId,
-      priority: config.priority,
-    });
+    return core.filterQuestions(
+      state.questions,
+      {
+        partId: config.partId,
+        subjectId: config.subjectId,
+        priority: config.priority,
+        status: config.status,
+      },
+      state.statuses
+    );
   }
 
   function libraryPool() {
     const config = state.libraryConfig;
-    return core.filterQuestions(state.questions, {
-      partId: config.partId,
-      subjectId: config.subjectId,
-      priority: config.priority,
-      query: config.query,
-    });
+    return core.filterQuestions(
+      state.questions,
+      {
+        partId: config.partId,
+        subjectId: config.subjectId,
+        priority: config.priority,
+        status: config.status,
+        query: config.query,
+      },
+      state.statuses
+    );
   }
 
   function availabilityText(count, emptyMessage) {
@@ -437,6 +455,16 @@
       return emptyMessage;
     }
     return `Dostępne: ${count} ${plural(count, "pytanie", "pytania", "pytań")}.`;
+  }
+
+  function emptyPoolMessage(status) {
+    if (status === "review") {
+      return "Brak pytań oznaczonych jako „Do powtórki”.";
+    }
+    if (status === "new") {
+      return "Brak pytań jeszcze nieuczonych.";
+    }
+    return "Brak pytań dla wybranych filtrów.";
   }
 
   function renderFlashView() {
@@ -454,10 +482,7 @@
   function renderFlashConfig() {
     const config = state.flashConfig;
     const count = flashPool().length;
-    const emptyMessage =
-      config.status === "review"
-        ? "Brak pytań oznaczonych jako „Do powtórki”."
-        : "Brak pytań dla wybranych filtrów.";
+    const emptyMessage = emptyPoolMessage(config.status);
 
     const partSelect = buildSelect(
       "flash-part",
@@ -474,11 +499,7 @@
     const statusSelect = buildSelect(
       "flash-status",
       "status",
-      [
-        ["all", "Wszystkie pytania"],
-        ["new", "Jeszcze nieuczone"],
-        ["review", "Do powtórki"],
-      ],
+      SCOPE_OPTIONS,
       config.status
     );
     const prioritySelect = buildSelect(
@@ -554,10 +575,7 @@
     const count = flashPool().length;
     const available = els.panelFiszki.querySelector('[data-role="flash-available"]');
     const button = els.panelFiszki.querySelector('[data-action="flash-start"]');
-    const emptyMessage =
-      state.flashConfig.status === "review"
-        ? "Brak pytań oznaczonych jako „Do powtórki”."
-        : "Brak pytań dla wybranych filtrów.";
+    const emptyMessage = emptyPoolMessage(state.flashConfig.status);
     if (available) {
       available.textContent = availabilityText(count, emptyMessage);
     }
@@ -600,6 +618,12 @@
       PRIORITY_OPTIONS,
       config.priority
     );
+    const statusSelect = buildSelect(
+      "quiz-status",
+      "status",
+      SCOPE_OPTIONS,
+      config.status
+    );
     const sizeSelect = buildSelect(
       "quiz-size",
       "size",
@@ -627,6 +651,7 @@
           fieldElement("quiz-part", "Część", partSelect),
           fieldElement("quiz-subject", "Przedmiot", subjectSelect),
           fieldElement("quiz-priority", "Priorytet", prioritySelect),
+          fieldElement("quiz-status", "Zakres", statusSelect),
           fieldElement("quiz-size", "Liczba pytań", sizeSelect)
         ),
         h(
@@ -639,7 +664,7 @@
               "data-role": "quiz-available",
               "aria-live": "polite",
             },
-            availabilityText(count, "Brak pytań dla wybranych filtrów.")
+            availabilityText(count, emptyPoolMessage(config.status))
           ),
           h(
             "button",
@@ -666,7 +691,10 @@
     const available = els.panelQuiz.querySelector('[data-role="quiz-available"]');
     const button = els.panelQuiz.querySelector('[data-action="quiz-start"]');
     if (available) {
-      available.textContent = availabilityText(count, "Brak pytań dla wybranych filtrów.");
+      available.textContent = availabilityText(
+        count,
+        emptyPoolMessage(state.quizConfig.status)
+      );
     }
     if (button) {
       button.disabled = count === 0;
@@ -1381,6 +1409,12 @@
       PRIORITY_OPTIONS,
       config.priority
     );
+    const statusSelect = buildSelect(
+      "library-status",
+      "status",
+      SCOPE_OPTIONS,
+      config.status
+    );
 
     els.panelPrzeglad.replaceChildren(
       panelHeading(
@@ -1403,7 +1437,8 @@
           ),
           fieldElement("library-part", "Część", partSelect),
           fieldElement("library-subject", "Przedmiot", subjectSelect),
-          fieldElement("library-priority", "Priorytet", prioritySelect)
+          fieldElement("library-priority", "Priorytet", prioritySelect),
+          fieldElement("library-status", "Zakres", statusSelect)
         ),
         h(
           "div",
@@ -1432,7 +1467,8 @@
       config.query.trim() ||
         config.partId !== "all" ||
         config.subjectId !== "all" ||
-        config.priority !== "all"
+        config.priority !== "all" ||
+        config.status !== "all"
     );
   }
 
@@ -1451,12 +1487,13 @@
     const questions = libraryPool();
     const config = state.libraryConfig;
     const query = config.query.trim();
-    const autoOpen = Boolean(query) || config.subjectId !== "all";
+    const autoOpen =
+      Boolean(query) || config.subjectId !== "all" || config.status !== "all";
 
     if (!questions.length) {
       const message = query
         ? `Nie znaleziono pytań dla frazy „${query}”.`
-        : "Brak pytań dla wybranych filtrów.";
+        : emptyPoolMessage(config.status);
       container.replaceChildren(
         h(
           "div",
@@ -1586,6 +1623,7 @@
       partId: "all",
       subjectId: "all",
       priority: "all",
+      status: "all",
     };
     renderLibraryView();
     const input = byId("library-search");
